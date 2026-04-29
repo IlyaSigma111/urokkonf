@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Ядерная энергетика | Радиация и живые организмы | Викторина</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at 20% 30%, #0a1a2a, #030c17);
+            color: #eef4ff;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            line-height: 1.5;
+        }
+
+        /* глоу-сферы */
+        .glow-sphere {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            opacity: 0.2;
+            z-index: 0;
+            pointer-events: none;
+        }
+        .sphere-1 { width: 50vw; height: 50vw; top: -20vh; right: -10vw; background: #2b7a3e; }
+        .sphere-2 { width: 60vw; height: 60vw; bottom: -30vh; left: -20vw; background: #1e4a7a; }
+        .sphere-3 { width: 40vw; height: 40vw; top: 40%; left: 40%; background: #7a4e2b; }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* стеклянные карточки */
+        .glass-card {
+            background: rgba(20, 30, 45, 0.45);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, #a0d0ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 0.5rem;
+        }
+
+        .score-box {
+            background: rgba(255, 170, 68, 0.2);
+            border: 1px solid #ffaa44;
+            border-radius: 2rem;
+            padding: 0.4rem 1.2rem;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .quiz-question {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            transition: 0.2s;
+        }
+
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 0.8rem;
+        }
+        .q-num {
+            background: #ffaa44;
+            color: #1a2a3a;
+            font-weight: bold;
+            padding: 0.2rem 1rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+        }
+        .q-type {
+            font-size: 0.7rem;
+            opacity: 0.6;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin: 0.8rem 0;
+        }
+
+        .options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem;
+            margin: 0.8rem 0;
+        }
+
+        .option-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 2rem;
+            padding: 0.5rem 1.2rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+        .option-btn:hover:not(.disabled) {
+            background: rgba(255, 255, 255, 0.12);
+            transform: scale(0.96);
+        }
+
+        .feedback {
+            margin-top: 0.8rem;
+            padding: 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.9rem;
+            background: rgba(0, 0, 0, 0.35);
+        }
+        .correct-feedback {
+            border-left: 4px solid #4ade80;
+            background: rgba(74, 222, 128, 0.1);
+        }
+        .wrong-feedback {
+            border-left: 4px solid #ff6b6b;
+            background: rgba(255, 107, 107, 0.08);
+        }
+
+        .hint-btn {
+            background: none;
+            border: 1px dashed #ffaa44;
+            border-radius: 2rem;
+            padding: 0.2rem 0.8rem;
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            cursor: pointer;
+            color: #ffdd99;
+        }
+        .hint-text {
+            display: none;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 0.6rem;
+            border-radius: 1rem;
+            margin-top: 0.5rem;
+            font-size: 0.85rem;
+        }
+        .hint-text.show { display: block; }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 2rem;
+            padding: 0.6rem 1.4rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+        .btn-primary {
+            background: #ffaa44;
+            border-color: #ffaa44;
+            color: #1a2a3a;
+            font-weight: bold;
+        }
+        .btn-primary:hover { background: #ffcc66; transform: scale(0.96);}
+
+        .progress {
+            text-align: center;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            opacity: 0.7;
+        }
+
+        .mode-screen {
+            text-align: center;
+            padding: 1.5rem;
+        }
+        .mode-buttons {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+        }
+        .mode-btn {
+            background: #2c5a6e;
+            padding: 0.8rem 1.8rem;
+            font-size: 1.1rem;
+            min-width: 180px;
+        }
+
+        @media (max-width: 650px) {
+            body { padding: 1rem; }
+            .question-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="glow-sphere sphere-1"></div>
+<div class="glow-sphere sphere-2"></div>
+<div class="glow-sphere sphere-3"></div>
+
+<div class="container" id="mainApp"></div>
+
+<script>
+    // ========= ВОПРОСЫ (20 шт) по теме «Ядерная энергетика + действие радиации на живые организмы» =========
+    const QUESTIONS = [
+        { text: "Какой процесс используется для получения энергии на АЭС?", options: ["Термоядерный синтез", "Деление ядер урана", "Химическое окисление", "Радиоактивный распад калия"], correct: 1, hint: "В реакторах АЭС ядра урана-235 расщепляются нейтронами." },
+        { text: "Какая единица используется для измерения поглощённой дозы излучения?", options: ["Зиверт (Зв)", "Грей (Гр)", "Беккерель (Бк)", "Рентген (Р)"], correct: 1, hint: "Грей — поглощённая доза, зиверт — эквивалентная (с учётом биологического действия)." },
+        { text: "Какой орган человека наиболее чувствителен к радиационному поражению?", options: ["Костный мозг", "Печень", "Кожа", "Сердце"], correct: 0, hint: "Красный костный мозг (кроветворная ткань) страдает в первую очередь → лучевая болезнь." },
+        { text: "Какое защитное вещество накапливает щитовидная железа, что используется при радиоактивном заражении?", options: ["Йод", "Калий", "Кальций", "Фтор"], correct: 0, hint: "Приём стабильного йода блокирует накопление радиоактивного йода-131." },
+        { text: "Как называется самая крупная авария на АЭС в истории СССР (1986 г.)?", options: ["Фукусима", "Три-Майл-Айленд", "Чернобыль", "Маяк"], correct: 2, hint: "Чернобыльская АЭС — 26 апреля 1986 года." },
+        { text: "Какой тип излучения обладает наибольшей проникающей способностью?", options: ["Альфа-частицы", "Бета-частицы", "Гамма-лучи", "Нейтроны"], correct: 2, hint: "Гамма-излучение — электромагнитные волны с высокой энергией, требуют толстой свинцовой защиты." },
+        { text: "Что такое «период полураспада»?", options: ["Время, за которое распадается половина радиоактивных атомов", "Время полного распада вещества", "Время активации изотопа", "Время выведения радионуклидов из организма"], correct: 0, hint: "T₁/₂ — ключевая характеристика радиоактивных изотопов." },
+        { text: "Какой газ выделяется из земной коры и может накапливаться в подвалах, создавая радиационный фон?", options: ["Радон", "Криптон", "Углекислый газ", "Метан"], correct: 0, hint: "Радон-222 — продукт распада урана, тяжёлый газ." },
+        { text: "Какое заболевание может развиться при хроническом облучении в малых дозах?", options: ["Лучевая болезнь", "Лейкоз (рак крови)", "Гипертония", "Грипп"], correct: 1, hint: "Малые дозы повышают риск онкологии, особенно лейкозов." },
+        { text: "Как называются специальные таблетки, принимаемые при угрозе радиоактивного выброса для защиты щитовидной железы?", options: ["Калий йодид", "Активированный уголь", "Аспирин", "Цитрат калия"], correct: 0, hint: "Йодид калия насыщает щитовидную железу стабильным йодом." },
+        { text: "Какой элемент чаще всего используется в качестве ядерного топлива на современных АЭС?", options: ["Плутоний-239", "Торий-232", "Уран-235", "Радий-226"], correct: 2, hint: "Уран-235 способен поддерживать цепную реакцию деления." },
+        { text: "Что такое «критическая масса» в ядерной физике?", options: ["Минимальная масса топлива для цепной реакции", "Масса реактора в тоннах", "Масса радиоактивных отходов", "Доза облучения в зивертах"], correct: 0, hint: "Без критической массы цепная реакция не начнётся." },
+        { text: "Какой изотоп образуется при бомбардировке урана нейтронами и используется в ядерном оружии?", options: ["Плутоний-239", "Торий-232", "Цезий-137", "Стронций-90"], correct: 0, hint: "Плутоний-239 синтезируется в реакторах из урана-238." },
+        { text: "Какое вещество используется для замедления нейтронов в ядерном реакторе?", options: ["Свинец", "Бетон", "Графит или вода", "Бор"], correct: 2, hint: "Замедлители (графит, тяжёлая вода) снижают скорость нейтронов." },
+        { text: "Какой биологический эффект радиации обусловлен повреждением ДНК клеток?", options: ["Мутации", "Ожоги", "Воспаление", "Аллергия"], correct: 0, hint: "Ионизирующее излучение вызывает разрывы цепочек ДНК → мутации." },
+        { text: "Что такое «радиационный фон» естественного происхождения?", options: ["Излучение от АЭС", "Излучение от космоса и земных пород", "Излучение телевизора", "Только медицинские рентгены"], correct: 1, hint: "Космос, горные породы, радон — основные природные источники." },
+        { text: "Как называются стержни, поглощающие нейтроны для управления реакцией в реакторе?", options: ["ТВЭЛы", "Управляющие стержни (бор, кадмий)", "Тепловыделяющие элементы", "Замедлители"], correct: 1, hint: "Управляющие стержни опускаются в активную зону для гашения реакции." },
+        { text: "Какое растение способно накапливать радиоактивные изотопы цезия и стронция из почвы (используется для очистки)?", options: ["Клевер", "Подсолнечник", "Рожь", "Дуб"], correct: 1, hint: "Подсолнечник — фиторемедиант, вытягивает радионуклиды." },
+        { text: "Какой тип радиоактивного излучения представляет собой поток электронов?", options: ["Альфа", "Бета", "Гамма", "Нейтронное"], correct: 1, hint: "Бета-частицы — быстрые электроны или позитроны." },
+        { text: "Что означает знак ☢?", options: ["Осторожно, ядовито", "Радиационная опасность", "Биологическая угроза", "Высокое напряжение"], correct: 1, hint: "Международный символ радиационной опасности." }
+    ];
+
+    const TOTAL = QUESTIONS.length;
+    let mode = null;              // 'screen' или 'paper'
+    let currentIndex = 0;
+    let userAnswers = new Array(TOTAL).fill(null);
+    let answerStatus = new Array(TOTAL).fill(false);
+    let answered = new Array(TOTAL).fill(false);
+    let quizFinished = false;
+    let paperFinished = false;
+
+    const appDiv = document.getElementById("mainApp");
+
+    function updateScoreUI() {
+        if (mode !== 'screen') return;
+        const correctCount = answerStatus.filter(v => v === true).length;
+        const scoreSpan = document.getElementById("scoreDisplay");
+        if (scoreSpan) scoreSpan.innerText = `${correctCount} / ${TOTAL}`;
+    }
+
+    function evaluateQuestion(idx) {
+        const selected = userAnswers[idx];
+        if (selected === null) {
+            answerStatus[idx] = false;
+            return false;
+        }
+        const isCorrect = (selected === QUESTIONS[idx].correct);
+        answerStatus[idx] = isCorrect;
+        return isCorrect;
+    }
+
+    // ========== РЕЖИМ "НА ЭКРАНЕ" (интерактивный + подсветка) ==========
+    function onSelectOption_Screen(optIndex) {
+        if (quizFinished) return;
+        if (answered[currentIndex]) return;
+        userAnswers[currentIndex] = optIndex;
+        evaluateQuestion(currentIndex);
+        answered[currentIndex] = true;
+        updateScoreUI();
+        renderScreenQuestion();
+    }
+
+    function renderScreenQuestion() {
+        if (quizFinished) {
+            const correctTotal = answerStatus.filter(v => v === true).length;
+            const percentage = Math.round(correctTotal / TOTAL * 100);
+            let gradeMsg = "";
+            if (percentage >= 85) gradeMsg = "🎉 Блестяще! Вы знаток ядерной энергетики и радиационной биологии!";
+            else if (percentage >= 65) gradeMsg = "👍 Хорошо! Повторите типы излучений и меры защиты.";
+            else gradeMsg = "📚 Попробуйте ещё раз. Внимательно читайте пояснения.";
+
+            let allItemsHtml = "";
+            for (let i = 0; i < TOTAL; i++) {
+                const q = QUESTIONS[i];
+                const userChoice = userAnswers[i];
+                const isUserCorrect = answerStatus[i];
+                const correctText = q.options[q.correct];
+                const userText = (userChoice !== null) ? q.options[userChoice] : "Нет ответа";
+                allItemsHtml += `
+                    <div style="background:rgba(0,0,0,0.3); border-radius:1rem; padding:0.8rem; margin-bottom:0.8rem;">
+                        <strong>${i+1}. ${escapeHtml(q.text)}</strong><br>
+                        <span style="color: ${isUserCorrect ? '#4ade80' : '#ff6b6b'};">${isUserCorrect ? '✅ Верно' : '❌ Ошибка'}</span><br>
+                        <span>📖 Правильный ответ: ${escapeHtml(correctText)}</span><br>
+                        ${!isUserCorrect ? `<span>✏️ Ваш ответ: ${escapeHtml(userText)}</span><br>` : ''}
+                        <div style="font-size:13px; opacity:0.7; margin-top:5px;">💡 ${q.hint}</div>
+                    </div>
+                `;
+            }
+
+            const finalHtml = `
+                <div class="glass-card" style="text-align:center;">
+                    <div style="font-size:1.8rem; font-weight:800;">📊 РЕЗУЛЬТАТ</div>
+                    <div style="background:rgba(0,0,0,0.3); border-radius:1.2rem; padding:1rem; margin:1rem 0;">
+                        <span style="font-size:1.8rem; font-weight:800;">${correctTotal} / ${TOTAL}</span><br>${percentage}% — ${gradeMsg}
+                    </div>
+                    <div style="max-height:400px; overflow-y:auto;">${allItemsHtml}</div>
+                    <button id="restartScreenBtn" class="btn btn-primary" style="margin-top:1rem;">🔄 Пройти заново</button>
+                </div>
+            `;
+            appDiv.innerHTML = finalHtml;
+            document.getElementById("restartScreenBtn")?.addEventListener("click", () => startScreenMode());
+            return;
+        }
+
+        const q = QUESTIONS[currentIndex];
+        const selectedIdx = userAnswers[currentIndex];
+        const alreadyAnswered = answered[currentIndex];
+
+        let optionsHtml = "";
+        const letters = ['А', 'Б', 'В', 'Г'];
+        q.options.forEach((opt, idx) => {
+            let additionalClass = "";
+            if (alreadyAnswered) {
+                additionalClass = (idx === q.correct) ? "correct-feedback" : (idx === selectedIdx && idx !== q.correct) ? "wrong-feedback" : "";
+                if (additionalClass) additionalClass += " disabled";
+                else additionalClass = "disabled";
+            } else {
+                additionalClass = "";
+            }
+            optionsHtml += `<button class="option-btn ${additionalClass}" data-opt="${idx}"><strong>${letters[idx]}</strong> ${escapeHtml(opt)}</button>`;
+        });
+
+        let feedbackHtml = "";
+        if (alreadyAnswered) {
+            const isCorrect = answerStatus[currentIndex];
+            const correctAnswer = q.options[q.correct];
+            feedbackHtml = `
+                <div class="feedback ${isCorrect ? 'correct-feedback' : 'wrong-feedback'}">
+                    ${isCorrect ? '✅ Верно!' : `❌ Неверно. Правильный ответ: ${correctAnswer}`}
+                    <div style="margin-top:6px;">💡 ${q.hint}</div>
+                </div>
+            `;
+        }
+
+        const answeredCount = answered.filter(a => a === true).length;
+        const progressPercent = Math.round(answeredCount / TOTAL * 100);
+        const isLast = (currentIndex === TOTAL - 1);
+        const nextText = isLast ? "🏁 Завершить" : "Следующий →";
+
+        const html = `
+            <div class="glass-card">
+                <div class="quiz-question">
+                    <div class="question-header">
+                        <span class="q-num">Вопрос ${currentIndex+1} / ${TOTAL}</span>
+                        <span class="q-type">⚛️ Ядерная энергетика / Биоэффекты</span>
+                    </div>
+                    <div class="question-text">${escapeHtml(q.text)}</div>
+                    <div class="options" id="optionsArea">${optionsHtml}</div>
+                    ${feedbackHtml}
+                    <div class="nav-buttons">
+                        <button id="prevBtn" class="btn" ${currentIndex === 0 ? 'disabled' : ''}>◀ Назад</button>
+                        <button id="nextBtn" class="btn btn-primary">${nextText}</button>
+                    </div>
+                    <div class="progress">✅ Отвечено: ${answeredCount} / ${TOTAL} (${progressPercent}%)</div>
+                </div>
+            </div>
+        `;
+
+        appDiv.innerHTML = html;
+
+        if (!alreadyAnswered) {
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                const optIdx = parseInt(btn.dataset.opt);
+                btn.addEventListener('click', () => {
+                    if (!answered[currentIndex] && !quizFinished) onSelectOption_Screen(optIdx);
+                });
+            });
+        }
+
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        if (prevBtn) prevBtn.addEventListener('click', () => {
+            if (!quizFinished && currentIndex > 0) {
+                currentIndex--;
+                renderScreenQuestion();
+            }
+        });
+        if (nextBtn) nextBtn.addEventListener('click', () => {
+            if (quizFinished) return;
+            if (currentIndex === TOTAL - 1) {
+                finishScreenQuiz();
+            } else {
+                if (!answered[currentIndex]) return;
+                currentIndex++;
+                renderScreenQuestion();
+            }
+        });
+    }
+
+    function finishScreenQuiz() {
+        if (quizFinished) return;
+        for (let i = 0; i < TOTAL; i++) {
+            if (userAnswers[i] !== null) evaluateQuestion(i);
+            else answerStatus[i] = false;
+        }
+        quizFinished = true;
+        renderScreenQuestion();
+    }
+
+    function startScreenMode() {
+        mode = 'screen';
+        quizFinished = false;
+        currentIndex = 0;
+        userAnswers = new Array(TOTAL).fill(null);
+        answerStatus = new Array(TOTAL).fill(false);
+        answered = new Array(TOTAL).fill(false);
+        updateScoreUI();
+        renderScreenQuestion();
+    }
+
+    // ========== РЕЖИМ "НА ЛИСТОЧКЕ" (без проверки, только вопросы) ==========
+    let paperCurrentIndex = 0;
+
+    function renderPaperQuestion() {
+        if (paperFinished) {
+            let listHtml = `<div class="glass-card"><div class="question-text">📝 Вопросы для самопроверки (на листочке)</div><div class="final-list" style="max-height:500px; overflow-y:auto;">`;
+            QUESTIONS.forEach((q, idx) => {
+                const letters = ['А', 'Б', 'В', 'Г'];
+                const optionsStr = q.options.map((opt, i) => `${letters[i]}) ${escapeHtml(opt)}`).join(' · ');
+                listHtml += `<div style="padding:0.6rem; border-bottom:1px solid rgba(255,255,255,0.1);"><strong>${idx+1}. ${escapeHtml(q.text)}</strong><br><span style="opacity:0.6;">${optionsStr}</span></div>`;
+            });
+            listHtml += `</div><div class="nav-buttons" style="justify-content:center; margin-top:1rem;"><button id="restartPaperBtn" class="btn btn-primary">🔄 Выбрать режим заново</button></div></div>`;
+            appDiv.innerHTML = listHtml;
+            document.getElementById("restartPaperBtn")?.addEventListener("click", () => showModeSelection());
+            return;
+        }
+
+        const q = QUESTIONS[paperCurrentIndex];
+        const letters = ['А', 'Б', 'В', 'Г'];
+        let optionsHtml = '';
+        q.options.forEach((opt, idx) => {
+            optionsHtml += `<div class="option-btn" style="cursor:default; background:rgba(255,255,255,0.02);"><strong>${letters[idx]}</strong> ${escapeHtml(opt)}</div>`;
+        });
+
+        const isLast = (paperCurrentIndex === TOTAL - 1);
+        const html = `
+            <div class="glass-card">
+                <div class="quiz-question">
+                    <div class="question-header">
+                        <span class="q-num">Вопрос ${paperCurrentIndex+1} / ${TOTAL}</span>
+                        <span class="q-type">📄 Режим «На листочке»</span>
+                    </div>
+                    <div class="question-text">${escapeHtml(q.text)}</div>
+                    <div class="options">${optionsHtml}</div>
+                    <div class="nav-buttons">
+                        <button id="paperPrevBtn" class="btn" ${paperCurrentIndex === 0 ? 'disabled' : ''}>◀ Назад</button>
+                        <button id="paperNextBtn" class="btn btn-primary">${isLast ? '🏁 Завершить' : 'Следующий →'}</button>
+                    </div>
+                    <div class="progress">📌 Запишите ответ на листочек</div>
+                </div>
+            </div>
+        `;
+        appDiv.innerHTML = html;
+
+        const prevBtn = document.getElementById('paperPrevBtn');
+        const nextBtn = document.getElementById('paperNextBtn');
+        if (prevBtn) prevBtn.addEventListener('click', () => {
+            if (paperCurrentIndex > 0) {
+                paperCurrentIndex--;
+                renderPaperQuestion();
+            }
+        });
+        if (nextBtn) nextBtn.addEventListener('click', () => {
+            if (isLast) {
+                paperFinished = true;
+                renderPaperQuestion();
+            } else {
+                paperCurrentIndex++;
+                renderPaperQuestion();
+            }
+        });
+    }
+
+    function startPaperMode() {
+        mode = 'paper';
+        paperCurrentIndex = 0;
+        paperFinished = false;
+        renderPaperQuestion();
+    }
+
+    // ========== ЭКРАН ВЫБОРА РЕЖИМА ==========
+    function showModeSelection() {
+        mode = null;
+        const html = `
+            <div class="glass-card mode-screen">
+                <div>
+                    <div class="mode-title" style="font-size:1.6rem; font-weight:700;">☢️ Как будем отвечать?</div>
+                    <div style="margin-top:0.5rem; opacity:0.7;">Тема: Ядерная энергетика · Действие радиации на живые организмы · 20 вопросов</div>
+                </div>
+                <div class="mode-buttons">
+                    <button class="mode-btn btn" id="screenModeBtn">🖥️ На экране<br><small>выбор ответа, подсветка, баллы</small></button>
+                    <button class="mode-btn btn" id="paperModeBtn" style="background:#4a6741;">📄 На листочке<br><small>просто вопросы, ответы записываете отдельно</small></button>
+                </div>
+                <div class="mode-desc" style="margin-top: 1rem; font-size:0.85rem;">✔️ В режиме «На листочке» вы не выбираете ответ на экране — только читаете вопрос и варианты, а ответ пишете на бумаге. В конце покажется список всех вопросов.</div>
+            </div>
+        `;
+        appDiv.innerHTML = html;
+        document.getElementById("screenModeBtn")?.addEventListener("click", startScreenMode);
+        document.getElementById("paperModeBtn")?.addEventListener("click", startPaperMode);
+    }
+
+    function escapeHtml(str) {
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    showModeSelection();
+</script>
+</body>
+</html>
